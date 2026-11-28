@@ -6,7 +6,7 @@ import signal
 import sys
 from pathlib import PurePosixPath
 from typing import Optional
-
+from models.models import SWEBenchTaskInput
 from docker_manager.manager import DockerManager
 from mcp.server.mcpserver import MCPServer
 
@@ -96,6 +96,7 @@ mcp = MCPServer("SWE-bench Tools")
 docker_manager: Optional[DockerManager] = None
 eval_script: Optional[str] = None
 _pending_image: Optional[str] = None
+swebench_task: Optional[SWEBenchTaskInput] = None
 
 
 def configure_swebench(
@@ -572,26 +573,27 @@ def _log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def _load_task(path: str) -> dict:
+def _load_task(path: str) -> SWEBenchTaskInput:
     with open(path, encoding="utf-8") as f:
-        task = json.load(f)
-    missing = [k for k in ("docker_image", "eval_script") if not task.get(k)]
-    if missing:
-        raise ValueError(f"task file is missing: {', '.join(missing)}")
-    return task
+        task_data = json.load(f)
 
+    return SWEBenchTaskInput.model_validate(task_data)
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SWE-bench MCP tools (stdio server)")
+    parser = argparse.ArgumentParser(
+        description="SWE-bench MCP tools (stdio server)"
+    )
     parser.add_argument(
         "--task-file",
         default=None,
-        help="Path to the SWE-bench task JSON (docker_image, eval_script)",
+        help="Path to the SWE-bench task JSON",
     )
     args, _ = parser.parse_known_args()
 
     atexit.register(stop_swebench)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+
+    global swebench_task
 
     if args.task_file:
         try:
@@ -599,9 +601,18 @@ def main() -> None:
         except (OSError, ValueError) as e:
             _log(f"Error: cannot load task file {args.task_file!r}: {e}")
             sys.exit(1)
-        prepare_swebench(task["docker_image"], task["eval_script"])
+
+        swebench_task = task
+
+        prepare_swebench(
+            task.docker_image,
+            task.eval_script,
+        )
     else:
-        _log("No --task-file given: tools that need the container will return errors.")
+        _log(
+            "No --task-file given: tools that need the "
+            "container will return errors."
+        )
 
     mcp.run(transport="stdio")
 

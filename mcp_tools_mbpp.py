@@ -5,12 +5,12 @@ import subprocess
 import sys
 import tempfile
 from typing import Optional
-
+from models.models import MBPPTaskInput
 from mcp.server.mcpserver import MCPServer
 
 mcp = MCPServer("MBPP Tools")
 
-task: Optional[dict] = None
+task: Optional[MBPPTaskInput] = None
 SOLUTION_PATH = "/tmp/agent/solution.py"
 TEST_TIMEOUT = 10
 MAX_OUTPUT_CHARS = 1000
@@ -71,7 +71,7 @@ def run_tests() -> str:
         return f"Error: {SOLUTION_PATH} is empty"
 
     payload = json.dumps(
-        [task.get("test_imports", []), code, task.get("test_list", [])]
+        [task.test_imports, code, task.test_list]
     )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -102,12 +102,11 @@ def _log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def _load_task(path: str) -> dict:
+def _load_task(path: str) -> MBPPTaskInput:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    if not isinstance(data.get("test_list"), list):
-        raise ValueError("task file has no 'test_list'")
-    return data
+
+    return MBPPTaskInput.model_validate(data)
 
 
 def main() -> None:
