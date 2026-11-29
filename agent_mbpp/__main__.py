@@ -1,7 +1,10 @@
 from models.models import MBPPTaskInput, SolutionOutput
+from orchestrator import Orchestrator
 from pathlib import Path
 from pydantic import ValidationError
 import argparse
+import asyncio
+import json
 
 def run_model(model_name: str, provider_url: str):
     pass
@@ -42,11 +45,30 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+async def call_orchestrator(task_file: str, output_file: str):
+    with open(task_file, 'r', encoding='utf-8') as file:
+        data = json.load(file)
+
+    task = MBPPTaskInput(**data)
+
+    orchestrator = Orchestrator(
+        type="mbpp",
+        task=task,
+        model_name="qwen/qwen-2.5-coder-32b-instruct:free",
+        api_url="https://openrouter.ai/api/v1",
+        task_file=task_file
+    )
+
+    with open(output_file, "w", encoding="utf-8") as f:
+        data = await orchestrator.answer() 
+        json.dump(data.model_dump(), f, indent=4)
+
+
 def main() -> None:
     args = parse_args()
 
     task_path = str(args.task_file)
-    output_path = str(args.output)
+    output_path = Path(args.output)
     provider_url = str(args.provider_url)
     model_name = str(args.model_name)
 
@@ -72,8 +94,7 @@ def main() -> None:
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with output_path.open("w") as f:
-            run_model(model_name, provider_url)
+        asyncio.run(call_orchestrator(task_path, output_path))
 
     except FileExistsError:
         print(
@@ -82,4 +103,5 @@ def main() -> None:
         )
         return
 
-main()
+if __name__ == "__main__":
+    main()

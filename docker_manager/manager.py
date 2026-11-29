@@ -1,3 +1,4 @@
+import sys
 import docker
 from docker.models.containers import Container
 from typing import Optional
@@ -29,6 +30,7 @@ class DockerManager:
         if self.container is not None:
             raise RuntimeError("Container already started")
 
+        self.pull_image()
         self.container = self.client.containers.run(
             image=self.image,
             entrypoint=["/bin/sh", "-lc"],
@@ -55,12 +57,3 @@ class DockerManager:
             container.remove(force=True, v=True)  # force kills immediately, no 5s wait
         except docker.errors.NotFound:
             pass
-
-    def __enter__(self):
-        self.pull_image()
-        self.start()
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.stop()
-        return False

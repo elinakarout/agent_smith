@@ -2,6 +2,10 @@ from models.models import SWEBenchTaskInput, SolutionOutput
 from pathlib import Path
 from pydantic import ValidationError
 import argparse
+from orchestrator import Orchestrator
+import asyncio
+import json
+
 
 def run_model(model_name: str, provider_url: str):
     pass
@@ -42,6 +46,25 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+async def call_orchestrator(task_file: str, output_file: str, model_name: str | None = None, provider_url: str | None = None):
+    with open(task_file, 'r', encoding='utf-8') as file:
+        data = json.load(file)
+
+    task = SWEBenchTaskInput(**data)
+
+    orchestrator = Orchestrator(
+        type="swe",
+        task=task,
+        model_name=model_name or "qwen/qwen-2.5-coder-32b-instruct:free",
+        api_url=provider_url or "https://openrouter.ai/api/v1",
+        task_file=task_file
+    )
+
+    with open(output_file, "w", encoding="utf-8") as f:
+        data = await orchestrator.answer() 
+        json.dump(data.model_dump(), f, indent=4)
+
+
 def main() -> None:
     args = parse_args()
 
@@ -50,7 +73,7 @@ def main() -> None:
     provider_url = args.provider_url
     model_name = args.model_name
 
-    if not task_path.endswith(".json"):
+    if not str(task_path).endswith(".json"):
         print("Error: task is not a json file")
         return
 
@@ -73,8 +96,7 @@ def main() -> None:
     try:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with output_path.open("w") as f:
-            run_model(model_name, provider_url)
+        asyncio.run(call_orchestrator(task_path, output_path, model_name=model_name, provider_url=provider_url))
 
     except FileExistsError:
         print(
@@ -83,4 +105,5 @@ def main() -> None:
         )
         return
 
-main()
+if __name__ == "__main__":
+    main()

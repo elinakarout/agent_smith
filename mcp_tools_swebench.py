@@ -614,8 +614,16 @@ def main() -> None:
             "container will return errors."
         )
 
-    mcp.run(transport="stdio")
+    try:
+        mcp.run(transport="stdio")
+    finally:
+        stop_swebench()
+
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(e)
+

@@ -1,4 +1,7 @@
 from models.models import SWEBenchTaskInput, MBPPTaskInput
+from pathlib import Path
+
+_PROMPTS_DIR = Path(__file__).resolve().parent
 
 def swe_user_prompt(task: SWEBenchTaskInput) -> str:
     prompt = (
@@ -30,27 +33,11 @@ def mbpp_user_prompt(task: MBPPTaskInput) -> str:
     return prompt
 
 def swe_prompt(task: SWEBenchTaskInput):
-    try:
-        with open('llm/swe_system_prompt.txt', 'r') as file:
-            system_prompt = file.read()
-        return system_prompt, swe_user_prompt(task)
-
-    except FileNotFoundError:
-        print(f"File does not exist")
-    except PermissionError:
-        print(f"No permission to read")
-    except Exception as e:
-        print(e)
+    with open(_PROMPTS_DIR / 'swe_system_prompt.txt', 'r', encoding='utf-8') as file:
+        system_prompt = file.read()
+    return system_prompt, swe_user_prompt(task)
 
 def mbpp_prompt(task: MBPPTaskInput):
-    try:
-        with open('llm/mbpp_system_prompt.txt', 'r') as file:
-            system_prompt = file.read()
-        return system_prompt, mbpp_user_prompt(task)
-    except FileNotFoundError:
-        print(f"File does not exist")
-    except PermissionError:
-        print(f"No permission to read")
-
-    except Exception as e:
-        print(e)
+    with open(_PROMPTS_DIR / 'mbpp_system_prompt.txt', 'r', encoding='utf-8') as file:
+        system_prompt = file.read()
+    return system_prompt, mbpp_user_prompt(task)
