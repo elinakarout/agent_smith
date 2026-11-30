@@ -9,6 +9,7 @@ from llm.extractor import extract_code
 from dataclasses import dataclass
 from llm.agent import LLMClient
 from pathlib import Path
+import re
 import textwrap
 import tempfile
 import asyncio
@@ -40,6 +41,15 @@ SWEBENCH_LIMITS = AgentLimits(
     timeout_seconds=900.0,
     per_step_max_tokens=1_500,
 )
+
+def _compact_history(messages, keep_last=6, max_chars=1200):
+    """Shorten old tool observations in place (system/task prompts untouched)."""
+    marker = "\n[... older output trimmed to save tokens; re-run the tool if you need it ...]"
+    for m in messages[2:-keep_last] if len(messages) > keep_last + 2 else []:
+        # Only "role"/"content" keys: these dicts are sent to the API as-is.
+        if m["role"] == "user" and len(m["content"]) > max_chars and not m["content"].endswith(marker):
+            m["content"] = m["content"][: max_chars // 3] + marker
+
 
 class Orchestrator():
     def __init__(self, type: str, task: MBPPTaskInput | SWEBenchTaskInput, model_name, api_url, task_file):
@@ -77,14 +87,30 @@ class Orchestrator():
         config = SandboxConfig()
         executor = SandboxExecutor(config)
         curr_step = 1
-        client = LLMClient(self.model_name, self.api_url, MBPP_LIMITS.timeout_seconds, MBPP_LIMITS.max_input_tokens)
+        client = LLMClient(self.model_name, self.api_url, MBPP_LIMITS.timeout_seconds, MBPP_LIMITS.per_step_max_tokens)
         system_prompt, mbpp_user_prompt = mbpp_prompt(self.task)
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": mbpp_user_prompt},
         ]
         while True:
-            sol = client.llm_asker(messages)
+            remaining_output = MBPP_LIMITS.max_output_tokens - solution_dict["total_output_tokens"]
+            # Below ~60 tokens the model cannot write a function anyway.
+            if remaining_output < 60:
+                solution_dict["error"] = "Max output tokens exceeded"
+                break
+            # Input tokens are cumulative across requests and every request
+            # resends the history, so keep only the task + the latest attempt.
+            if len(messages) > 4:
+                messages = messages[:2] + messages[-2:]
+            # Stop BEFORE a request that would push us over the input budget
+            # (rough estimate: ~3 characters per token, on the safe side).
+            estimated_input = sum(len(m["content"]) for m in messages) // 3 + 50
+            if solution_dict["total_input_tokens"] + estimated_input > MBPP_LIMITS.max_input_tokens:
+                solution_dict["error"] = "Max input tokens exceeded"
+                break
+            step_max_tokens = min(MBPP_LIMITS.per_step_max_tokens, remaining_output)
+            sol = client.llm_asker(messages, max_tokens=step_max_tokens)
             messages.append({"role": "assistant", "content": sol.answer or ""})
 
             code, warning = extract_code(sol.answer or "")
@@ -131,8 +157,8 @@ class Orchestrator():
                 sandbox_output=sandbox_output,
                 retries=1
             )
-            curr_step += 1
             solution_dict["iterations"] = curr_step
+            curr_step += 1
             solution_dict["total_requests"] += 1 + sol.retries
             solution_dict["total_input_tokens"] += step_metr.input_tokens
             solution_dict["total_output_tokens"] += step_metr.output_tokens
@@ -149,22 +175,36 @@ class Orchestrator():
                     solution_dict["success"] = True
                     solution_dict["solution"] = code
                     break
-            messages.append({
-                "role": "user",
-                "content": "\n".join([
-                    "Your previous solution failed during execution.",
+            feedback = [
+                "Your previous solution failed during execution.",
+                "",
+                "Here is the sandbox output:",
+                "",
+                sandbox_output,
+                "",
+            ]
+            # A NameError on a *test* line (e.g. `math` in `assert math.isclose(...)`)
+            # means the solution must import that module, not that the function is wrong.
+            err = (result.error_message or "") if result is not None else ""
+            missing = re.search(r"NameError: name '(\w+)' is not defined \(line \d+: (.*)\)$", err)
+            if missing and missing.group(2) in [t.strip() for t in self.task.test_list]:
+                feedback += [
+                    f"NOTE: the failing line is a TEST, not your function. The test uses `{missing.group(1)}`,",
+                    "and the tests run in the same file right after your code.",
+                    f"Your function may be correct: add `import {missing.group(1)}` at the top of your solution.",
                     "",
-                    "Here is the sandbox output:",
+                ]
+            if sol.output_tokens >= step_max_tokens:
+                feedback += [
+                    f"Your reply was CUT OFF at the {step_max_tokens}-token limit, so the code was incomplete.",
+                    "Reply much shorter: one short Thought line, then only the function code.",
                     "",
-                    sandbox_output,
-                    "",
-                    "Please analyze the error, fix your implementation,",
-                    "and provide the complete corrected solution."
-                ])
-            })
-            if step_metr.output_tokens >= MBPP_LIMITS.per_step_max_tokens:
-                solution_dict["error"] = "Max output token exceeded"
-                break
+                ]
+            feedback += [
+                "Please analyze the error, fix your implementation,",
+                "and provide the complete corrected solution."
+            ]
+            messages.append({"role": "user", "content": "\n".join(feedback)})
             if solution_dict["iterations"] >= MBPP_LIMITS.max_iterations:
                 solution_dict["error"] = "Max iterations exceeded"
                 break
@@ -210,7 +250,7 @@ class Orchestrator():
         config = SandboxConfig(max_execution_time_seconds=300)
         executor = SandboxExecutor(config)
         curr_step = 1
-        client = LLMClient(self.model_name, self.api_url, SWEBENCH_LIMITS.timeout_seconds, SWEBENCH_LIMITS.max_input_tokens)
+        client = LLMClient(self.model_name, self.api_url, SWEBENCH_LIMITS.timeout_seconds, SWEBENCH_LIMITS.per_step_max_tokens)
         system_prompt, swe_user_prompt = swe_prompt(self.task)
         messages = [
             {"role": "system", "content": system_prompt},
@@ -230,7 +270,24 @@ class Orchestrator():
                 tools = tools_response.tools
 
                 while True:
-                    sol = client.llm_asker(messages)
+                    remaining_output = (
+                        SWEBENCH_LIMITS.max_output_tokens
+                        - solution_dict["total_output_tokens"]
+                    )
+                    if remaining_output < 100:
+                        solution_dict["error"] = "Max output tokens exceeded"
+                        break
+                    # Input tokens are cumulative and every request resends the
+                    # whole history: shrink old tool outputs, keep recent ones.
+                    _compact_history(messages, keep_last=6, max_chars=1200)
+                    estimated_input = sum(len(m["content"]) for m in messages) // 3 + 200
+                    if solution_dict["total_input_tokens"] + estimated_input > SWEBENCH_LIMITS.max_input_tokens:
+                        solution_dict["error"] = "Max input tokens exceeded"
+                        break
+                    sol = client.llm_asker(
+                        messages,
+                        max_tokens=min(SWEBENCH_LIMITS.per_step_max_tokens, remaining_output),
+                    )
                     raw_llm_output = sol.answer or ""
                     messages.append({"role": "assistant", "content": raw_llm_output})
 
@@ -278,10 +335,21 @@ class Orchestrator():
                     solution_dict["total_output_tokens"] += step_metr.output_tokens
                     solution_dict["total_time_seconds"] += step_metr.request_time_ms / 1000.0
 
+                    rejected_answer = None
                     if result is not None and result.final_answer is not None:
-                        solution_dict["success"] = True
-                        solution_dict["solution"] = str(result.final_answer)
-                        break
+                        patch = str(result.final_answer)
+                        if "diff --git" in patch:
+                            solution_dict["success"] = True
+                            solution_dict["solution"] = patch
+                            break
+                        # Empty or non-diff submission: don't claim success,
+                        # tell the model and let it keep working.
+                        rejected_answer = (
+                            "final_answer was REJECTED: the submitted patch is empty."
+                            if not patch.strip() else
+                            "final_answer was REJECTED: the submitted value is not a git diff "
+                            "(it must start with 'diff --git')."
+                        )
 
                     if solution_dict["iterations"] >= SWEBENCH_LIMITS.max_iterations:
                         solution_dict["error"] = "Max iterations exceeded"
@@ -295,21 +363,50 @@ class Orchestrator():
                     if solution_dict["total_time_seconds"] >= SWEBENCH_LIMITS.timeout_seconds:
                         solution_dict["error"] = "Time exceeded"
                         break
-                    messages.append({
-                        "role": "user",
-                        "content": "\n".join([
-                            "Your previous solution failed during execution.",
+                    if rejected_answer:
+                        feedback = "\n".join([
+                            rejected_answer,
+                            "This usually means your edit_file call did not apply.",
                             "",
                             "Here is the sandbox output:",
                             "",
                             sandbox_output,
                             "",
-                            "Please analyze the error, fix your implementation,",
-                            "and provide the complete corrected solution."
+                            "Check what edit_file printed, re-read the file with read_file,",
+                            "redo the edit, and confirm print(get_patch()) shows your change",
+                            "BEFORE calling final_answer(get_patch()) in a separate block.",
                         ])
-                    })
+                    else:
+                        feedback_lines = ["Observation:", sandbox_output]
+                        printed_nothing = (
+                            result is not None
+                            and not (result.stdout or "").strip()
+                            and not result.error_message
+                        )
+                        if printed_nothing:
+                            feedback_lines += [
+                                "",
+                                "NOTE: your code printed nothing. Defining functions or variables here",
+                                "does NOT change the repository. Only edit_file(...) modifies files,",
+                                "and you must print(...) tool results to see them.",
+                            ]
+                        feedback = "\n".join(feedback_lines)
+                    messages.append({"role": "user", "content": feedback})
 
                     curr_step += 1
+
+                # Out of budget without a final_answer: submit whatever the
+                # repository diff is. The moulinette tests the patch itself.
+                if not solution_dict["success"]:
+                    try:
+                        patch_res = await session.call_tool("get_patch", {})
+                        patch = "".join(
+                            getattr(c, "text", "") for c in (patch_res.content or [])
+                        )
+                        if "diff --git" in patch:
+                            solution_dict["solution"] = patch
+                    except Exception:
+                        pass
         finally:
 
             if os.path.exists(temp_task_path):

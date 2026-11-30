@@ -63,13 +63,15 @@ def tool_wrapper(
         if response["type"] != "mcp_tool_result":
             raise RuntimeError("Unexpected response from parent process")
         res_data = response["result"]
-        if (
-            isinstance(res_data, dict)
-            and res_data.get("structured_content")
-            and isinstance(res_data["structured_content"], dict)
-            and "result" in res_data["structured_content"]
-        ):
-            return res_data["structured_content"]["result"]
+        structured = None
+        if isinstance(res_data, dict):
+            # mcp 1.x dumps "structuredContent"; 2.x dumps "structured_content"
+            structured = (
+                res_data.get("structuredContent")
+                or res_data.get("structured_content")
+            )
+        if isinstance(structured, dict) and "result" in structured:
+            return structured["result"]
         if isinstance(res_data, dict) and res_data.get("content"):
             texts = [
                 c["text"]
@@ -109,7 +111,7 @@ def build_tool_namespace(
     for tool in tool_list:
         namespace[tool.name] = tool_wrapper(
             tool.name,
-            tool.input_schema,
+            getattr(tool, "inputSchema", None) or getattr(tool, "input_schema", None) or {},
             connection
         )
     return namespace

@@ -1,14 +1,16 @@
 import argparse
 import atexit
 import json
+import os
 import re
 import signal
+import subprocess
 import sys
 from pathlib import PurePosixPath
 from typing import Optional
 from models.models import SWEBenchTaskInput
 from docker_manager.manager import DockerManager
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP
 
 CONTAINER_TESTBED = "/testbed"
 
@@ -44,7 +46,7 @@ print("OK")
 
 _REFS_SCRIPT = r"""
 import ast, os, sys
-name, anchor, anchor_line = sys.argv[1], sys.argv[2], int(sys.argv[3])
+name, anchor, anchor_line, root = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 try:
     with open(anchor, encoding="utf-8") as f:
         anchor_lines = f.read().splitlines()
@@ -57,12 +59,12 @@ if anchor_line > len(anchor_lines) or name not in anchor_lines[anchor_line - 1]:
     sys.exit(5)
 SKIP = {".git", ".venv", "__pycache__", "node_modules", ".tox", "build", "dist"}
 found = []
-for root, dirs, files in os.walk("/testbed"):
+for dirpath, dirs, files in os.walk(root):
     dirs[:] = [d for d in dirs if d not in SKIP]
     for fn in files:
         if not fn.endswith(".py"):
             continue
-        path = os.path.join(root, fn)
+        path = os.path.join(dirpath, fn)
         try:
             with open(path, encoding="utf-8") as f:
                 src = f.read()
@@ -91,12 +93,53 @@ for path, ln, text in found:
     print(f"{path}:{ln} {text}")
 """
 
-mcp = MCPServer("SWE-bench Tools")
+mcp = FastMCP("SWE-bench Tools")
 
 docker_manager: Optional[DockerManager] = None
 eval_script: Optional[str] = None
 _pending_image: Optional[str] = None
 swebench_task: Optional[SWEBenchTaskInput] = None
+
+# Local mode: when no task file is given but TESTBED_PATH is set, the tools
+# work on that host directory instead of a Docker container. "/testbed" paths
+# are mapped to it on the way in and back to "/testbed" on the way out.
+_local_root: Optional[str] = None
+
+_TESTBED_RE = re.compile(r"(?<![\w/.])/testbed(?=/|$|[^\w.-])")
+
+
+def _to_local(arg: str) -> str:
+    return _TESTBED_RE.sub(lambda _m: _local_root, arg)
+
+
+def _from_local(text: str) -> str:
+    return text.replace(_local_root, CONTAINER_TESTBED)
+
+
+def _raw_exec(argv, workdir=CONTAINER_TESTBED, timeout=None):
+    """Run argv in the container (or locally in local mode).
+
+    Returns (exit_code, stdout_bytes, stderr_bytes, timed_out).
+    """
+    if _local_root is not None:
+        try:
+            proc = subprocess.run(
+                [_to_local(a) for a in argv],
+                cwd=_to_local(workdir),
+                capture_output=True,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired as e:
+            return 124, e.stdout or b"", e.stderr or b"", True
+        out = _from_local(proc.stdout.decode(errors="replace")).encode()
+        err = _from_local(proc.stderr.decode(errors="replace")).encode()
+        return proc.returncode, out, err, False
+
+    if timeout is not None:
+        argv = ["timeout", "--signal=TERM", f"{timeout}s", *argv]
+    result = docker_manager.container.exec_run(argv, workdir=workdir, demux=True)
+    stdout, stderr = result.output
+    return result.exit_code, stdout or b"", stderr or b"", result.exit_code == 124
 
 
 def configure_swebench(
@@ -139,6 +182,9 @@ def stop_swebench() -> None:
 
 
 def _ensure_container() -> None:
+    if _local_root is not None:
+        return
+
     if docker_manager is None and _pending_image is not None:
         configure_swebench(_pending_image, eval_script)
 
@@ -176,31 +222,32 @@ def validate_container_path(filepath, must_exist=False):
 
     _ensure_container()
 
-    result = docker_manager.container.exec_run(
+    exit_code, _, _, _ = _raw_exec(
         [
             "python3",
             "-c",
             (
                 "import os,sys;"
                 "p=os.path.realpath(sys.argv[1]);"
-                "root=os.path.realpath('/testbed');"
+                "root=os.path.realpath(sys.argv[2]);"
                 "sys.exit(0 if os.path.commonpath([p,root]) == root else 1);"
             ),
             normalized,
+            CONTAINER_TESTBED,
         ],
         workdir=CONTAINER_TESTBED,
     )
 
-    if result.exit_code != 0:
+    if exit_code != 0:
         raise PermissionError("Path escapes the repository")
 
     if must_exist:
-        result = docker_manager.container.exec_run(
+        exit_code, _, _, _ = _raw_exec(
             ["test", "-e", normalized],
             workdir=CONTAINER_TESTBED,
         )
 
-        if result.exit_code != 0:
+        if exit_code != 0:
             raise FileNotFoundError(normalized)
 
     return normalized
@@ -219,19 +266,15 @@ def docker_exec(command, workdir=CONTAINER_TESTBED, timeout=COMMAND_TIMEOUT):
     if not isinstance(command, list) or not command:
         raise ValueError("Invalid command")
 
-    result = docker_manager.container.exec_run(
-        ["timeout", "--signal=TERM", f"{timeout}s", *command],
-        workdir=workdir,
-        demux=True,
+    exit_code, stdout, stderr, timed_out = _raw_exec(
+        command, workdir=workdir, timeout=timeout
     )
 
-    stdout, stderr = result.output
-
     return {
-        "exit_code": result.exit_code,
-        "stdout": stdout.decode(errors="replace") if stdout else "",
-        "stderr": stderr.decode(errors="replace") if stderr else "",
-        "timed_out": result.exit_code == 124,
+        "exit_code": exit_code,
+        "stdout": stdout.decode(errors="replace"),
+        "stderr": stderr.decode(errors="replace"),
+        "timed_out": timed_out,
     }
 
 
@@ -438,10 +481,16 @@ def search_code(pattern: str, file_pattern: str = "*.py") -> str:
         if not isinstance(pattern, str) or not pattern:
             return "Error: pattern cannot be empty"
         file_pattern = file_pattern or "*"
-        return _git_grep(
-            ["-E"], pattern, file_pattern,
-            f"No matches for {pattern!r} in files matching {file_pattern!r}.",
-        )
+        empty = f"No matches for {pattern!r} in files matching {file_pattern!r}."
+        result = _git_grep(["-E"], pattern, file_pattern, empty)
+        # Models often pass literal code like "def f(self, x):" which is an
+        # invalid or wrong regex. Retry as a plain-text search in that case.
+        if result == empty or result.startswith("Error: git grep failed"):
+            literal = _git_grep(["-F"], pattern, file_pattern, empty)
+            if literal != empty and not literal.startswith("Error"):
+                return f"[searched as literal text]\n{literal}"
+            return empty
+        return result
     except Exception as e:
         return f"Error searching code: {e}"
 
@@ -486,7 +535,7 @@ def find_references(name: str, filepath: str, line: int) -> str:
         filepath = validate_container_path(filepath, must_exist=True)
 
         result = docker_exec(
-            ["python3", "-c", _REFS_SCRIPT, name, filepath, str(line)],
+            ["python3", "-c", _REFS_SCRIPT, name, filepath, str(line), CONTAINER_TESTBED],
             timeout=60,
         )
 
@@ -593,7 +642,9 @@ def main() -> None:
     atexit.register(stop_swebench)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
-    global swebench_task
+    global swebench_task, _local_root
+
+    testbed_path = os.environ.get("TESTBED_PATH")
 
     if args.task_file:
         try:
@@ -608,6 +659,9 @@ def main() -> None:
             task.docker_image,
             task.eval_script,
         )
+    elif testbed_path and os.path.isdir(testbed_path):
+        _local_root = os.path.realpath(testbed_path)
+        _log(f"No --task-file given: using local testbed {_local_root}")
     else:
         _log(
             "No --task-file given: tools that need the "
@@ -625,5 +679,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print(e)
-
+        _log(f"Fatal error: {e}")
+        raise

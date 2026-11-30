@@ -16,7 +16,7 @@ def generate_tool_manual(tools: Sequence[Any]) -> str:
         manual.append(f"\n{tool.name}")
         manual.append(f"Description: {tool.description or 'No description available'}")
 
-        schema = tool.input_schema
+        schema = getattr(tool, "inputSchema", None) or getattr(tool, "input_schema", None) or {}
         properties = schema.get("properties", {})
         required = schema.get("required", [])
 

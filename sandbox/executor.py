@@ -4,6 +4,7 @@ import types
 import signal
 import pickle
 import asyncio
+import traceback
 from typing import Any
 import multiprocessing as mp
 from collections.abc import Sequence
@@ -58,9 +59,25 @@ def run_code(
 
     except Exception as e:
         status = ExecutionStatus.EXCEPTION
-        message = str(e)
+        message = _describe_exception(e, code)
 
     return status, message
+
+
+def _describe_exception(exc: Exception, code: str) -> str:
+    """Build an error message that is never empty.
+
+    str(exc) alone is "" for a bare `assert` failure, which leaves the model
+    with no feedback. Add the exception type and the user-code line that failed.
+    """
+    message = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<string>"]
+    if frames and frames[-1].lineno:
+        lineno = frames[-1].lineno
+        lines = code.splitlines()
+        if 0 < lineno <= len(lines):
+            message += f" (line {lineno}: {lines[lineno - 1].strip()})"
+    return message
 
 
 def worker_repl(

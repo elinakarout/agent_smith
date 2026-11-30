@@ -1,14 +1,15 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 from typing import Optional
 from models.models import MBPPTaskInput
-from mcp.server.mcpserver import MCPServer
+from mcp.server.fastmcp import FastMCP
 
-mcp = MCPServer("MBPP Tools")
+mcp = FastMCP("MBPP Tools")
 
 task: Optional[MBPPTaskInput] = None
 SOLUTION_PATH = "/tmp/agent/solution.py"
@@ -50,53 +51,78 @@ def _truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
 
 
 @mcp.tool()
-def run_tests() -> str:
-    """Run the task's tests against the solution saved at /tmp/agent/solution.py.
+def run_tests(code: str = "", test_list: Optional[list[str]] = None) -> str:
+    """Run tests against the provided solution code or /tmp/agent/solution.py."""
 
-    Save your function there first. Returns the pass count, or which tests
-    failed and why.
-    """
-    if task is None:
-        return "Error: no MBPP task loaded (the server was started without a task file)"
+    if test_list is None:
+        if task is None:
+            return json.dumps({
+                "success": False,
+                "output": "Error: no MBPP task loaded and no test_list provided"
+            })
+        test_list = task.test_list
+
+    if not code:
+        try:
+            with open(SOLUTION_PATH, encoding="utf-8") as f:
+                code = f.read()
+        except FileNotFoundError:
+            return json.dumps({
+                "success": False,
+                "output": f"Error: no solution found at {SOLUTION_PATH}"
+            })
+
+    if not code.strip():
+        return json.dumps({
+            "success": False,
+            "output": "Error: solution code is empty"
+        })
+
+    imports = task.test_imports if task else []
+
+    payload = json.dumps([imports, code, test_list])
 
     try:
-        with open(SOLUTION_PATH, encoding="utf-8") as f:
-            code = f.read()
-    except FileNotFoundError:
-        return (
-            f"Error: no solution found at {SOLUTION_PATH}. Save your function "
-            f"there first, e.g. open('{SOLUTION_PATH}', 'w').write(code)."
+        proc = subprocess.run(
+            [sys.executable, "-c", _HARNESS],
+            input=payload,
+            capture_output=True,
+            text=True,
+            timeout=TEST_TIMEOUT,
         )
-    if not code.strip():
-        return f"Error: {SOLUTION_PATH} is empty"
 
-    payload = json.dumps(
-        [task.test_imports, code, task.test_list]
+        out = proc.stdout or ""
+
+        if proc.stderr:
+            out += "\n--- stderr ---\n" + proc.stderr
+
+        if not out.strip():
+            out = f"No output from test runner (exit code {proc.returncode})."
+
+    except subprocess.TimeoutExpired:
+        return json.dumps({
+            "success": False,
+            "output": f"Test execution timed out after {TEST_TIMEOUT} seconds."
+        })
+    except Exception as e:
+        return json.dumps({
+            "success": False,
+            "output": f"Error running tests: {e}"
+        })
+
+    match = re.search(r"RESULT (\d+)/(\d+) tests passed", out)
+
+    success = (
+        match is not None
+        and match.group(1) == match.group(2)
+        and "LOAD_ERROR:" not in out
+        and proc.returncode == 0
     )
 
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            proc = subprocess.run(
-                [sys.executable, "-I", "-c", _HARNESS],
-                input=payload,
-                capture_output=True,
-                text=True,
-                timeout=TEST_TIMEOUT,
-                cwd=tmp,
-            )
-        except subprocess.TimeoutExpired:
-            return (
-                f"[TIMEOUT: tests exceeded {TEST_TIMEOUT}s and were killed. "
-                f"Likely an infinite loop or very slow algorithm.]"
-            )
-
-    out = proc.stdout
-    if proc.stderr:
-        out += "\n--- stderr ---\n" + proc.stderr
-    if not out.strip():
-        out = f"No output from test runner (exit code {proc.returncode})."
-    return _truncate(out)
-
+    return json.dumps({
+        "success": success,
+        "output": _truncate(out)
+    })
 
 def _log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
@@ -128,8 +154,6 @@ def main() -> None:
         except (OSError, ValueError) as e:
             _log(f"Error: cannot load task file {args.task_file!r}: {e}")
             sys.exit(1)
-    else:
-        _log("No --task-file given: run_tests() will return an error.")
 
     mcp.run(transport="stdio")
 

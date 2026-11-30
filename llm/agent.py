@@ -14,12 +14,26 @@ from openai import (
 
 load_dotenv()
 
+# Default model: non-reasoning, so no hidden thinking tokens eat the budget
+# (the subject counts reasoning tokens toward the output-token limits).
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_PROVIDER_URL = GEMINI_URL
+
+# Fallbacks, tried in order after the requested model fails.
+# Non-reasoning models first; the reasoning ones are last resorts.
 PROVIDERS = [
     {
-        "name": "openrouter",
-        "url": "https://openrouter.ai/api/v1",
-        "key_prefix": "OPENROUTER_API_KEY",
-        "model": "openrouter/free",
+        "name": "gemini",
+        "url": GEMINI_URL,
+        "key_prefix": "GEMINI_API_KEY",
+        "model": DEFAULT_MODEL,
+    },
+    {
+        "name": "gemini",
+        "url": GEMINI_URL,
+        "key_prefix": "GEMINI_API_KEY",
+        "model": "gemini-flash-lite-latest",
     },
     {
         "name": "groq",
@@ -28,10 +42,10 @@ PROVIDERS = [
         "model": "openai/gpt-oss-120b",
     },
     {
-        "name": "gemini",
-        "url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "key_prefix": "GEMINI_API_KEY",
-        "model": "gemini-3.8-flash",
+        "name": "openrouter",
+        "url": "https://openrouter.ai/api/v1",
+        "key_prefix": "OPENROUTER_API_KEY",
+        "model": "openrouter/free",
     },
 ]
 
@@ -91,7 +105,7 @@ class LLMClient:
             return self.get_keys_by_prefix("OPENROUTER_API_KEY")
         if "groq" in url_lower:
             return self.get_keys_by_prefix("GROQ_API_KEY")
-        if "gemini" in url_lower:
+        if "gemini" in url_lower or "generativelanguage.googleapis" in url_lower:
             return self.get_keys_by_prefix("GEMINI_API_KEY")
         if "together" in url_lower:
             return self.get_keys_by_prefix("TOGETHER_API_KEY")
@@ -105,11 +119,11 @@ class LLMClient:
                     all_keys.append(k)
         return all_keys
 
-    def chat(self, client: OpenAI, model_name: str, provider_url: str, messages: List[Dict[str, str]], retries: int) -> LLMSolution:
+    def chat(self, client: OpenAI, model_name: str, provider_url: str, messages: List[Dict[str, str]], retries: int, max_tokens: Optional[int] = None) -> LLMSolution:
         start_time = time.perf_counter()
 
         response = client.chat.completions.create(model=model_name,
-            messages=messages, max_tokens=self.max_tokens, temperature=0.0, stop=self.stop_sequences)
+            messages=messages, max_tokens=max_tokens or self.max_tokens, temperature=0.0, stop=self.stop_sequences)
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
 
@@ -127,7 +141,7 @@ class LLMClient:
             answer=answer,
         )
 
-    def llm_asker(self, messages: List[Dict[str, str]]) -> LLMSolution:
+    def llm_asker(self, messages: List[Dict[str, str]], max_tokens: Optional[int] = None) -> LLMSolution:
         """
         Send a multi-turn conversation history to the primary provider/model,
         rotating API keys and falling back to secondary providers on failure.
@@ -179,6 +193,7 @@ class LLMClient:
                             provider_url=provider_url,
                             messages=messages,
                             retries=retries,
+                            max_tokens=max_tokens,
                         )
 
                 except RateLimitError as e:

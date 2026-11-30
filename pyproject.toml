@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 dependencies = [
     "docker>=7.2.0",
     "httpx>=0.28.1",
-    "mcp[cli]>=2.3.0",
+    "mcp[cli]>=1.22.0,<2",
     "openai>=3.37.0",
     "pydantic>=2.14.1",
     "python-dotenv>=1.2.4",
@@ -19,7 +19,8 @@ dependencies = [
 package = true
 
 [tool.setuptools]
-py-modules = ["sandbox"]
+py-modules = ["sandbox", "agent_mbpp"]
 
 [project.scripts]
 sandbox = "sandbox.cli:run"
+agent_mbpp = "agent_mbpp:__main__"

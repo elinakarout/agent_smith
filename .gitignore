@@ -6,9 +6,6 @@ agent_nasssim.egg-info/
 # python cache
 __pycache__/
 
-# given
-moulinette/
-
 # secrets
 .env
 student1.md

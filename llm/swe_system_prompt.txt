@@ -15,6 +15,10 @@ Thought: <1-3 sentences explaining your next action>
 4. Variables defined in your Python code persist across turns.
 5. Do NOT read entire large files at once. Always read in chunks of 50-100 lines using `read_file(filepath, start_line, end_line)`.
 6. When using `edit_file(filepath, old_str, new_str)`, `old_str` must match the exact lines and indentation from `read_file` (do NOT include the line numbers `<line_number>: ` in `old_str`).
+7. Keep each block small (1-3 tool calls). You cannot see any result until the block finishes, so never chain steps that depend on a result you have not read yet.
+8. NEVER call `final_answer` in the same block as `edit_file`. First confirm `edit_file` printed "File edited successfully" and `print(get_patch())` shows your change; only then call `final_answer(get_patch())` alone in its own block. An empty patch is rejected.
+9. Defining or redefining a Python function in your code block does NOT change the repository. The ONLY way to change a file is `edit_file(...)`.
+10. Do NOT edit test files; the evaluation resets them. Fix the library code. `run_tests()` takes no arguments.
 
 ### AVAILABLE TOOLS
 - `get_tool_manual()`: generate human-readable documentation for available mcp tools.

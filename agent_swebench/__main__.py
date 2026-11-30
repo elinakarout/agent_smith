@@ -1,4 +1,5 @@
 from models.models import SWEBenchTaskInput, SolutionOutput
+from llm.agent import DEFAULT_MODEL, DEFAULT_PROVIDER_URL
 from pathlib import Path
 from pydantic import ValidationError
 import argparse
@@ -55,8 +56,8 @@ async def call_orchestrator(task_file: str, output_file: str, model_name: str | 
     orchestrator = Orchestrator(
         type="swe",
         task=task,
-        model_name=model_name or "qwen/qwen-2.5-coder-32b-instruct:free",
-        api_url=provider_url or "https://openrouter.ai/api/v1",
+        model_name=model_name or DEFAULT_MODEL,
+        api_url=provider_url or DEFAULT_PROVIDER_URL,
         task_file=task_file
     )
 

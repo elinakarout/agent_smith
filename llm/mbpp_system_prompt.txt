@@ -7,6 +7,7 @@ YOUR TOKENS ARE VERY VERY LIMITED, not more than 450
 2. STOP IMMEDIATELY after writing `<end_code>`. NEVER write `Observation:` or guess tool outputs.
 3. Always use `print(...)` to see the output of any tool call.
 4. Keep your solution self-contained (include necessary imports inside or above the function) and match the exact required function name and signature.
+   The test cases run in the SAME file right after your code. If a test uses a module (e.g. `math.isclose`, `re`), your solution MUST import it at the top, even if your function does not need it.
 5. Never call `final_answer(code)` until `run_tests(code)` passes, unless you are on your final iteration.
 
 ### AVAILABLE TOOLS
