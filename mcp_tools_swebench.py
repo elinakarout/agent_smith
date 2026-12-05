@@ -6,6 +6,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 from pathlib import PurePosixPath
 from typing import Optional
 from models.models import SWEBenchTaskInput
@@ -98,6 +99,7 @@ mcp = FastMCP("SWE-bench Tools")
 docker_manager: Optional[DockerManager] = None
 eval_script: Optional[str] = None
 _pending_image: Optional[str] = None
+_prefetch_thread: Optional[threading.Thread] = None
 swebench_task: Optional[SWEBenchTaskInput] = None
 
 # Local mode: when no task file is given but TESTBED_PATH is set, the tools
@@ -152,6 +154,10 @@ def configure_swebench(
     if docker_manager is not None:
         raise RuntimeError("Docker environment already initialized")
 
+    # Let a background pull started by prepare_swebench finish first.
+    if _prefetch_thread is not None:
+        _prefetch_thread.join()
+
     eval_script = task_eval_script
     docker_manager = DockerManager(image=image, working_dir=CONTAINER_TESTBED)
 
@@ -164,11 +170,28 @@ def configure_swebench(
 
 
 def prepare_swebench(image: str, task_eval_script: str) -> None:
-    """Remember the task; the container starts on the first tool call that needs it."""
-    global _pending_image, eval_script
+    """Remember the task; the container starts on the first tool call that needs it.
+
+    The image is pulled right away in the background, so it is on this
+    machine even if the agent never starts the container (the moulinette's
+    validator creates its container without pulling).
+    """
+    global _pending_image, eval_script, _prefetch_thread
 
     _pending_image = image
     eval_script = task_eval_script
+
+    _prefetch_thread = threading.Thread(
+        target=_prefetch_image, args=(image,), daemon=True
+    )
+    _prefetch_thread.start()
+
+
+def _prefetch_image(image: str) -> None:
+    try:
+        DockerManager(image=image, working_dir=CONTAINER_TESTBED).pull_image()
+    except Exception as e:
+        _log(f"Warning: background pull of {image} failed: {e}")
 
 
 def stop_swebench() -> None:
