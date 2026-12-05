@@ -1,0 +1,12 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "provider_url": "https://api.groq.com/openai/v1",
+  "task": "django__django-11066",
+  "label": "main",
+  "prompt": "llm/swe_system_prompt.txt",
+  "started": "2026-12-05T19:08:38.504033",
+  "wall_clock_seconds": 16.3,
+  "agent_exit_code": 1,
+  "crashed": true,
+  "resolved": false
+}

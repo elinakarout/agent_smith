@@ -1,0 +1,12 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "task": "django__django-11066",
+  "label": "main",
+  "prompt": "llm/swe_system_prompt.txt",
+  "started": "2026-12-05T19:09:01.237153",
+  "wall_clock_seconds": 22.4,
+  "agent_exit_code": 0,
+  "crashed": false,
+  "resolved": true
+}

@@ -1,0 +1,930 @@
+[
+  {
+    "label": "ablation_prompt_v1",
+    "model": "gemini-3.5-flash-lite",
+    "task": "django__django-11066",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 52.8,
+    "provider_failure": false,
+    "iterations": 13,
+    "in_tok": 58538,
+    "out_tok": 1304,
+    "requests": 26,
+    "retries": 13,
+    "latencies": [
+      2311.65,
+      1208.51,
+      1141.54,
+      2892.93,
+      887.31,
+      2722.08,
+      1263.69,
+      1237.02,
+      1200.31,
+      1544.56,
+      1261.6,
+      2577.88,
+      1142.23
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "django/contrib/contenttypes/management/__init__.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 1,
+    "first_better": null,
+    "first_pass": null,
+    "final_step": 13,
+    "test_trace": [
+      [
+        1,
+        null
+      ],
+      [
+        2,
+        null
+      ],
+      [
+        3,
+        null
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "ablation_prompt_v1",
+    "model": "gemini-3.5-flash-lite",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 55.3,
+    "provider_failure": false,
+    "iterations": 11,
+    "in_tok": 38116,
+    "out_tok": 1080,
+    "requests": 22,
+    "retries": 11,
+    "latencies": [
+      5049.53,
+      2254.31,
+      1337.3,
+      901.24,
+      3132.91,
+      1609.6,
+      999.39,
+      781.53,
+      3182.24,
+      1513.32,
+      1041.29
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 6,
+    "first_edit": 7,
+    "first_better": 9,
+    "first_pass": 9,
+    "final_step": 11,
+    "test_trace": [
+      [
+        2,
+        null
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "discipline": 2
+  },
+  {
+    "label": "ablation_prompt_v1",
+    "model": "gemini-3.5-flash-lite",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 32.9,
+    "provider_failure": false,
+    "iterations": 8,
+    "in_tok": 25900,
+    "out_tok": 1171,
+    "requests": 16,
+    "retries": 8,
+    "latencies": [
+      3869.11,
+      1330.18,
+      1677.48,
+      1046.9,
+      1843.47,
+      1277.33,
+      2287.45,
+      959.3
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/solvers/diophantine.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 5,
+    "first_edit": 6,
+    "first_better": null,
+    "first_pass": null,
+    "final_step": 8,
+    "test_trace": [
+      [
+        2,
+        null
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash",
+    "task": "django__django-11066",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 111.8,
+    "provider_failure": false,
+    "iterations": 19,
+    "in_tok": 94750,
+    "out_tok": 1430,
+    "requests": 26,
+    "retries": 7,
+    "latencies": [
+      1658.83,
+      35244.11,
+      7922.79,
+      1105.7,
+      6159.85,
+      1173.24,
+      2748.17,
+      1561.27,
+      2282.69,
+      989.09,
+      3142.0,
+      4486.87,
+      1068.2,
+      3532.21,
+      3358.41,
+      3377.12,
+      2328.52,
+      2531.96,
+      4242.16
+    ],
+    "models_seen": [
+      "gemini-3.5-flash"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "django/contrib/contenttypes/management/__init__.py"
+    ],
+    "empty_responses": 2,
+    "first_touch": 3,
+    "first_edit": 8,
+    "first_better": 16,
+    "first_pass": 16,
+    "final_step": 19,
+    "test_trace": [
+      [
+        5,
+        1
+      ],
+      [
+        16,
+        0
+      ]
+    ],
+    "discipline": 3
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 215.3,
+    "provider_failure": false,
+    "iterations": 10,
+    "in_tok": 62798,
+    "out_tok": 10000,
+    "requests": 12,
+    "retries": 2,
+    "latencies": [
+      146732.06,
+      7330.2,
+      7237.32,
+      6444.34,
+      4979.61,
+      1857.43,
+      3546.64,
+      6257.38,
+      5413.29,
+      2831.78
+    ],
+    "models_seen": [
+      "gemini-3.5-flash"
+    ],
+    "error": "Max output tokens exceeded",
+    "claimed": false,
+    "patch_files": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "empty_responses": 2,
+    "first_touch": 3,
+    "first_edit": 5,
+    "first_better": 10,
+    "first_pass": 10,
+    "final_step": null,
+    "test_trace": [
+      [
+        6,
+        1
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": false,
+    "crashed": false,
+    "wall": 423.2,
+    "provider_failure": false,
+    "iterations": 18,
+    "in_tok": 143250,
+    "out_tok": 10000,
+    "requests": 41,
+    "retries": 23,
+    "latencies": [
+      2180.13,
+      2369.51,
+      6805.18,
+      7335.38,
+      7419.34,
+      2889.13,
+      3293.19,
+      5845.98,
+      3719.26,
+      3174.71,
+      14755.97,
+      41236.86,
+      33581.38,
+      54190.78,
+      50378.94,
+      42390.93,
+      37441.19,
+      37224.91
+    ],
+    "models_seen": [
+      "gemini-3.5-flash"
+    ],
+    "error": "Max output tokens exceeded",
+    "claimed": false,
+    "patch_files": [],
+    "empty_responses": 3,
+    "first_touch": null,
+    "first_edit": null,
+    "first_better": null,
+    "first_pass": null,
+    "final_step": null,
+    "test_trace": [
+      [
+        9,
+        1
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash-lite",
+    "task": "django__django-11066",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 22.4,
+    "provider_failure": false,
+    "iterations": 3,
+    "in_tok": 10512,
+    "out_tok": 193,
+    "requests": 6,
+    "retries": 3,
+    "latencies": [
+      3267.38,
+      4156.77,
+      2586.36
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "django/contrib/contenttypes/management/__init__.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 1,
+    "first_better": 2,
+    "first_pass": 2,
+    "final_step": 3,
+    "test_trace": [
+      [
+        1,
+        null
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "discipline": 1
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash-lite",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 37.0,
+    "provider_failure": false,
+    "iterations": 6,
+    "in_tok": 16326,
+    "out_tok": 275,
+    "requests": 13,
+    "retries": 7,
+    "latencies": [
+      1210.3,
+      3954.5,
+      945.26,
+      3453.59,
+      2668.16,
+      2287.4
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "empty_responses": 1,
+    "first_touch": 3,
+    "first_edit": 4,
+    "first_better": 4,
+    "first_pass": 4,
+    "final_step": 6,
+    "test_trace": [
+      [
+        4,
+        0
+      ]
+    ],
+    "discipline": 2
+  },
+  {
+    "label": "main",
+    "model": "gemini-3.5-flash-lite",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "resolved": true,
+    "crashed": false,
+    "wall": 160.6,
+    "provider_failure": false,
+    "iterations": 25,
+    "in_tok": 223251,
+    "out_tok": 5438,
+    "requests": 50,
+    "retries": 25,
+    "latencies": [
+      3645.47,
+      1778.43,
+      2317.94,
+      2470.11,
+      4830.2,
+      2024.26,
+      1124.1,
+      980.07,
+      877.41,
+      1478.86,
+      1031.39,
+      1252.94,
+      2132.25,
+      949.95,
+      1914.74,
+      975.5,
+      4529.29,
+      962.78,
+      1770.33,
+      834.91,
+      1168.95,
+      892.43,
+      1280.86,
+      1007.29,
+      902.42
+    ],
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/solvers/diophantine.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 4,
+    "first_edit": 21,
+    "first_better": 23,
+    "first_pass": 23,
+    "final_step": 25,
+    "test_trace": [
+      [
+        2,
+        1
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        18,
+        1
+      ],
+      [
+        23,
+        0
+      ]
+    ],
+    "discipline": 2
+  },
+  {
+    "label": "main",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "task": "django__django-11066",
+    "provider_url": "https://openrouter.ai/api/v1",
+    "resolved": true,
+    "crashed": false,
+    "wall": 67.2,
+    "provider_failure": false,
+    "iterations": 8,
+    "in_tok": 29998,
+    "out_tok": 1017,
+    "requests": 16,
+    "retries": 8,
+    "latencies": [
+      5317.23,
+      1884.57,
+      9981.61,
+      1397.93,
+      2446.24,
+      1462.01,
+      21856.2,
+      3426.43
+    ],
+    "models_seen": [
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "django/contrib/contenttypes/management/__init__.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 2,
+    "first_edit": 3,
+    "first_better": 7,
+    "first_pass": 7,
+    "final_step": 8,
+    "test_trace": [
+      [
+        7,
+        0
+      ]
+    ],
+    "discipline": 1
+  },
+  {
+    "label": "main",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://openrouter.ai/api/v1",
+    "resolved": true,
+    "crashed": false,
+    "wall": 205.1,
+    "provider_failure": false,
+    "iterations": 30,
+    "in_tok": 128321,
+    "out_tok": 2813,
+    "requests": 60,
+    "retries": 30,
+    "latencies": [
+      4056.68,
+      15584.1,
+      2017.93,
+      2587.45,
+      14201.47,
+      6619.62,
+      2021.63,
+      6344.95,
+      5761.77,
+      5898.68,
+      2565.72,
+      2167.5,
+      2202.39,
+      2357.48,
+      2003.88,
+      3857.57,
+      1611.69,
+      2144.84,
+      2760.36,
+      17505.44,
+      2228.33,
+      2943.77,
+      9984.25,
+      5238.82,
+      2425.54,
+      2484.53,
+      1663.73,
+      3142.61,
+      1193.96,
+      2839.53
+    ],
+    "models_seen": [
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "error": "Max iterations exceeded",
+    "claimed": false,
+    "patch_files": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 2,
+    "first_better": 3,
+    "first_pass": 3,
+    "final_step": null,
+    "test_trace": [
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "main",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://openrouter.ai/api/v1",
+    "resolved": false,
+    "crashed": false,
+    "wall": 300.2,
+    "provider_failure": false,
+    "iterations": 30,
+    "in_tok": 226310,
+    "out_tok": 3439,
+    "requests": 78,
+    "retries": 48,
+    "latencies": [
+      1574.94,
+      3380.89,
+      3885.6,
+      3992.86,
+      4332.8,
+      1746.64,
+      3792.11,
+      1637.28,
+      1436.6,
+      6129.3,
+      14406.35,
+      8454.83,
+      9428.29,
+      4794.47,
+      9241.79,
+      5403.52,
+      2029.62,
+      1448.22,
+      28260.57,
+      1949.15,
+      2043.22,
+      1922.57,
+      2299.76,
+      2355.02,
+      14990.94,
+      3199.34,
+      11271.65,
+      7923.95,
+      3402.44,
+      2776.83
+    ],
+    "models_seen": [
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "error": "Max iterations exceeded",
+    "claimed": false,
+    "patch_files": [],
+    "empty_responses": 0,
+    "first_touch": null,
+    "first_edit": null,
+    "first_better": null,
+    "first_pass": null,
+    "final_step": null,
+    "test_trace": [
+      [
+        15,
+        1
+      ],
+      [
+        23,
+        1
+      ]
+    ],
+    "discipline": null
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-120b",
+    "task": "django__django-11066",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 16.3,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #3): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_deman"
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-120b",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 37.0,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #3): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_deman"
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-120b",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 38.4,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #3): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_deman"
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-20b",
+    "task": "django__django-11066",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 1.5,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #1): HTTP 400 - Error code: 400 - Tool choice is none, but model called a tool"
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-20b",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 2.4,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #1): HTTP 400 - Error code: 400 - Tool choice is none, but model called a tool"
+  },
+  {
+    "label": "main",
+    "model": "openai/gpt-oss-20b",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": false,
+    "crashed": true,
+    "wall": 2.2,
+    "provider_failure": true,
+    "iterations": 0,
+    "in_tok": 0,
+    "out_tok": 0,
+    "requests": 0,
+    "retries": 0,
+    "latencies": [],
+    "models_seen": [],
+    "error": "crashed: custom (key #1): HTTP 400 - Error code: 400 - Tool choice is none, but model called a tool"
+  },
+  {
+    "label": "main",
+    "model": "qwen/qwen3.8-27b",
+    "task": "django__django-11066",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": true,
+    "crashed": false,
+    "wall": 9.6,
+    "provider_failure": false,
+    "iterations": 4,
+    "in_tok": 11545,
+    "out_tok": 227,
+    "requests": 5,
+    "retries": 1,
+    "latencies": [
+      566.02,
+      557.29,
+      388.76,
+      1264.19
+    ],
+    "models_seen": [
+      "qwen/qwen3.8-27b"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "django/contrib/contenttypes/management/__init__.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 2,
+    "first_better": 3,
+    "first_pass": 3,
+    "final_step": 4,
+    "test_trace": [
+      [
+        3,
+        0
+      ]
+    ],
+    "discipline": 1
+  },
+  {
+    "label": "main",
+    "model": "qwen/qwen3.8-27b",
+    "task": "sympy__sympy-13480",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": true,
+    "crashed": false,
+    "wall": 16.0,
+    "provider_failure": false,
+    "iterations": 5,
+    "in_tok": 13229,
+    "out_tok": 284,
+    "requests": 8,
+    "retries": 3,
+    "latencies": [
+      424.13,
+      503.78,
+      299.63,
+      638.88,
+      1189.99
+    ],
+    "models_seen": [
+      "qwen/qwen3.8-27b"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/functions/elementary/hyperbolic.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 2,
+    "first_better": 3,
+    "first_pass": 3,
+    "final_step": 5,
+    "test_trace": [
+      [
+        3,
+        0
+      ]
+    ],
+    "discipline": 2
+  },
+  {
+    "label": "main",
+    "model": "qwen/qwen3.8-27b",
+    "task": "sympy__sympy-18189",
+    "provider_url": "https://api.groq.com/openai/v1",
+    "resolved": true,
+    "crashed": false,
+    "wall": 24.6,
+    "provider_failure": false,
+    "iterations": 4,
+    "in_tok": 12040,
+    "out_tok": 222,
+    "requests": 5,
+    "retries": 1,
+    "latencies": [
+      721.81,
+      1619.0,
+      479.93,
+      964.98
+    ],
+    "models_seen": [
+      "qwen/qwen3.8-27b"
+    ],
+    "error": "Worked perfectly",
+    "claimed": true,
+    "patch_files": [
+      "sympy/solvers/diophantine.py"
+    ],
+    "empty_responses": 0,
+    "first_touch": 1,
+    "first_edit": 2,
+    "first_better": 3,
+    "first_pass": 3,
+    "final_step": 4,
+    "test_trace": [
+      [
+        3,
+        0
+      ]
+    ],
+    "discipline": 1
+  }
+]

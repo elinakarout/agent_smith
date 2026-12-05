@@ -1,0 +1,12 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "provider_url": "https://api.groq.com/openai/v1",
+  "task": "sympy__sympy-13480",
+  "label": "main",
+  "prompt": "llm/swe_system_prompt.txt",
+  "started": "2026-12-05T19:08:01.505729",
+  "wall_clock_seconds": 37.0,
+  "agent_exit_code": 1,
+  "crashed": true,
+  "resolved": false
+}

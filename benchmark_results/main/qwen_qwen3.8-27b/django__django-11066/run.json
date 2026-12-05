@@ -1,0 +1,12 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "provider_url": "https://api.groq.com/openai/v1",
+  "task": "django__django-11066",
+  "label": "main",
+  "prompt": "llm/swe_system_prompt.txt",
+  "started": "2026-12-05T19:10:17.428439",
+  "wall_clock_seconds": 9.6,
+  "agent_exit_code": 0,
+  "crashed": false,
+  "resolved": true
+}

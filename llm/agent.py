@@ -25,13 +25,13 @@ DEFAULT_PROVIDER_URL = GEMINI_URL
 PROVIDERS = [
     {
         "name": "gemini",
-        "url": GEMINI_URL,
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "key_prefix": "GEMINI_API_KEY",
         "model": DEFAULT_MODEL,
     },
     {
         "name": "gemini",
-        "url": GEMINI_URL,
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "key_prefix": "GEMINI_API_KEY",
         "model": "gemini-flash-lite-latest",
     },
@@ -168,6 +168,8 @@ class LLMClient:
         ]
 
         providers_to_try = [custom_provider] + fallback_providers
+        if os.getenv("AGENT_NO_FALLBACK", "").lower() in ("1", "true", "yes"):
+            providers_to_try = [custom_provider]
 
         for provider in providers_to_try:
             provider_name = provider["name"]

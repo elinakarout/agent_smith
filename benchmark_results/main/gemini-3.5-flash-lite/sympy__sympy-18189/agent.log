@@ -1,0 +1,63 @@
+[12/05/26 19:09:43] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/05/26 19:09:52] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:14] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:18] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:29] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:32] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:35] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:38] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:41] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:44] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:46] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:10:53] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:16] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:28] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:48] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:51] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:54] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:11:57] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:12:00] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:12:20] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:12:23] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Worked perfectly
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35dab..b43f5c1dcf 100755
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -182,7 +182,7 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+             if syms != var:
+                 dict_sym_index = dict(zip(syms, range(len(syms))))
+                 return {tuple([t[dict_sym_index[i]] for i in var])
+-                            for t in diophantine(eq, param)}
++                            for t in diophantine(eq, param, permute=permute)}
+         n, d = eq.as_numer_denom()
+         if n.is_number:
+             return set()
+
+25
+
+
+
+
+True

@@ -1,5 +1,6 @@
 from models.models import SWEBenchTaskInput, MBPPTaskInput
 from pathlib import Path
+import os
 
 _PROMPTS_DIR = Path(__file__).resolve().parent
 
@@ -33,7 +34,8 @@ def mbpp_user_prompt(task: MBPPTaskInput) -> str:
     return prompt
 
 def swe_prompt(task: SWEBenchTaskInput):
-    with open(_PROMPTS_DIR / 'swe_system_prompt.txt', 'r', encoding='utf-8') as file:
+    prompt_path = os.getenv("AGENT_SWE_PROMPT") or (_PROMPTS_DIR / 'swe_system_prompt.txt')
+    with open(prompt_path, 'r', encoding='utf-8') as file:
         system_prompt = file.read()
     return system_prompt, swe_user_prompt(task)
 

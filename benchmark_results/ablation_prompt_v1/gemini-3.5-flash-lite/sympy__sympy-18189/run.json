@@ -1,0 +1,12 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "provider_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+  "task": "sympy__sympy-18189",
+  "label": "ablation_prompt_v1",
+  "prompt": "benchmark/prompts/swe_system_prompt_v1.txt",
+  "started": "2026-12-05T19:28:44.551649",
+  "wall_clock_seconds": 32.9,
+  "agent_exit_code": 0,
+  "crashed": false,
+  "resolved": true
+}

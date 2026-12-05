@@ -1,0 +1,49 @@
+[12/05/26 19:27:33] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/05/26 19:27:38] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:27:51] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:27:59] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+                    INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:02] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:05] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:08] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:12] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:16] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:21] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:28:24] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Worked perfectly
+diff --git a/django/contrib/contenttypes/management/__init__.py b/django/contrib/contenttypes/management/__init__.py
+index 2b5f688136..563cba2fdf 100644
+--- a/django/contrib/contenttypes/management/__init__.py
++++ b/django/contrib/contenttypes/management/__init__.py
+@@ -24,7 +24,7 @@ class RenameContentType(migrations.RunPython):
+             content_type.model = new_model
+             try:
+                 with transaction.atomic(using=db):
+-                    content_type.save(update_fields={'model'})
++                    content_type.save(using=db, update_fields={'model'})
+             except IntegrityError:
+                 # Gracefully fallback if a stale content type causes a
+                 # conflict as remove_stale_contenttypes will take care of
+
+13
+
+
+
+
+True

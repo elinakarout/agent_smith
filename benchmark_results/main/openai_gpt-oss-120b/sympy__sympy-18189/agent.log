@@ -1,0 +1,68 @@
+[12/05/26 19:08:56] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/05/26 19:08:58] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:08:59] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:09:02] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:09:07] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+  + Exception Group Traceback (most recent call last):
+  |   File "<frozen runpy>", line 198, in _run_module_as_main
+  |   File "<frozen runpy>", line 88, in _run_code
+  |   File "/sgoinfre/ekarout/github/agent_smith/agent_swebench/__main__.py", line 110, in <module>
+  |     main()
+  |   File "/sgoinfre/ekarout/github/agent_smith/agent_swebench/__main__.py", line 100, in main
+  |     asyncio.run(call_orchestrator(task_path, output_path, model_name=model_name, provider_url=provider_url))
+  |   File "/opt/pyenv/versions/3.11.15/lib/python3.11/asyncio/runners.py", line 190, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/opt/pyenv/versions/3.11.15/lib/python3.11/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/pyenv/versions/3.11.15/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/sgoinfre/ekarout/github/agent_smith/agent_swebench/__main__.py", line 65, in call_orchestrator
+  |     data = await orchestrator.answer() 
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/sgoinfre/ekarout/github/agent_smith/orchestrator.py", line 67, in answer
+  |     return await self.answerswe()
+  |            ^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/sgoinfre/ekarout/github/agent_smith/orchestrator.py", line 268, in answerswe
+  |     async with stdio_tools(server_cmd) as session:
+  |   File "/opt/pyenv/versions/3.11.15/lib/python3.11/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(typ, value, traceback)
+  |   File "/sgoinfre/ekarout/github/agent_smith/sandbox/stdio_client.py", line 32, in stdio_tools
+  |     async with stdio_client(server_params) as (read_stream, write_stream):
+  |   File "/opt/pyenv/versions/3.11.15/lib/python3.11/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(typ, value, traceback)
+  |   File "/sgoinfre/ekarout/github/agent_smith/.venv/lib/python3.11/site-packages/mcp/client/stdio/__init__.py", line 182, in stdio_client
+  |     async with (
+  |   File "/sgoinfre/ekarout/github/agent_smith/.venv/lib/python3.11/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/sgoinfre/ekarout/github/agent_smith/.venv/lib/python3.11/site-packages/mcp/client/stdio/__init__.py", line 189, in stdio_client
+    |     yield read_stream, write_stream
+    |   File "/sgoinfre/ekarout/github/agent_smith/sandbox/stdio_client.py", line 33, in stdio_tools
+    |     async with ClientSession(read_stream, write_stream) as session:
+    |   File "/sgoinfre/ekarout/github/agent_smith/.venv/lib/python3.11/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/sgoinfre/ekarout/github/agent_smith/sandbox/stdio_client.py", line 35, in stdio_tools
+      |     yield session
+      |   File "/sgoinfre/ekarout/github/agent_smith/orchestrator.py", line 287, in answerswe
+      |     sol = client.llm_asker(
+      |           ^^^^^^^^^^^^^^^^^
+      |   File "/sgoinfre/ekarout/github/agent_smith/llm/agent.py", line 231, in llm_asker
+      |     raise RuntimeError("All configured LLM providers and API keys failed:\n" + "\n".join(errors))
+      | RuntimeError: All configured LLM providers and API keys failed:
+custom (key #1): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4098, Requested 5153. Please try again in 9.382499999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing
+custom (key #2): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4369, Requested 5211. Please try again in 11.85s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing
+custom (key #3): Rate limit reached - Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4076, Requested 5267. Please try again in 10.0725s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing
+      +------------------------------------

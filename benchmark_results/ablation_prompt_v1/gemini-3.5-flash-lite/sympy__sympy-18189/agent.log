@@ -1,0 +1,35 @@
+[12/05/26 19:28:46] INFO     Processing request of type            server.py:733
+                             ListToolsRequest                                   
+[12/05/26 19:28:58] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:29:01] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:29:05] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:29:08] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:29:14] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+[12/05/26 19:29:17] INFO     Processing request of type            server.py:733
+                             CallToolRequest                                    
+Worked perfectly
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35dab..b43f5c1dcf 100755
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -182,7 +182,7 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+             if syms != var:
+                 dict_sym_index = dict(zip(syms, range(len(syms))))
+                 return {tuple([t[dict_sym_index[i]] for i in var])
+-                            for t in diophantine(eq, param)}
++                            for t in diophantine(eq, param, permute=permute)}
+         n, d = eq.as_numer_denom()
+         if n.is_number:
+             return set()
+
+8
+
+
+
+
+True

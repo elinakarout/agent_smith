@@ -1,0 +1,12 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider_url": "https://openrouter.ai/api/v1",
+  "task": "sympy__sympy-13480",
+  "label": "main",
+  "prompt": "llm/swe_system_prompt.txt",
+  "started": "2026-12-05T19:08:01.505148",
+  "wall_clock_seconds": 205.1,
+  "agent_exit_code": 0,
+  "crashed": false,
+  "resolved": true
+}

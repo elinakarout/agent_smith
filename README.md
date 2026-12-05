@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by student1, student2, student3.*
+*This project has been created as part of the 42 curriculum by ekarout, mrammal, hdaoun.*
 
 # Agent Smith
 
@@ -567,62 +567,37 @@ endpoint (Gemini AI Studio, Groq, OpenRouter, Together, Mistral…) through the
 
 ## Benchmark Results and Analysis
 
-> **TODO (Student 3):** fill in this section from `BENCHMARK_REPORT.md` once
-> the benchmark runs are done. The backing `solution.json` files must be
-> committed to the repository. The tables below are the expected structure;
-> they do not contain results yet.
+The full report is in [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md). The
+backing `solution.json` files are in [`benchmark_results/`](benchmark_results/),
+and the scripts that produce them are in [`benchmark/`](benchmark/).
 
-### Setup
+6 models × 3 exam-pool SWE-bench tasks (`sympy__sympy-13480`,
+`django__django-11066`, `sympy__sympy-18189`). Each run was validated by the
+moulinette's evaluator.
 
-- **Models compared** (≥ 5): _TBD_
-- **Tasks** (≥ 3 SWE-bench Verified tasks, same for every model): _TBD_
-  (candidates suggested by the subject: `sympy__sympy-14711`,
-  `sympy__sympy-13480`, `pydata__xarray-4629`)
-- **Why these tasks**: _TBD_
+| Model / provider | Solved | Iterations | Input tok | Output tok | Wall (s) |
+| --- | :-: | ---: | ---: | ---: | ---: |
+| **qwen/qwen3.8-27b / Groq** | **3/3** | 13 | 36,814 | 733 | 51 |
+| gemini-3.5-flash-lite / AI Studio | 3/3 | 34 | 250,089 | 5,906 | 220 |
+| gemini-3.5-flash / AI Studio | 2/3 | 47 | 300,798 | 21,430 | 750 |
+| nemotron-3-ultra:free / OpenRouter | 2/3 | 68 | 384,629 | 7,269 | 572 |
+| openai/gpt-oss-120b / Groq | 0/3 (TPM rate limit) | – | – | – | – |
+| openai/gpt-oss-20b / Groq | 0/3 (HTTP 400, native tool calls) | – | – | – | – |
 
-### Results
+**Ablation:** with the same model, adding prompt rules 7–10 took "task tests
+seen passing before `final_answer`" from 1/3 to 3/3. It also removed the
+empty-patch submissions.
 
-| Model | Task | Pass | Iterations | Input tokens | Output tokens | Time (s) |
-| --- | --- | --- | --- | --- | --- | --- |
-| _TBD_ | _TBD_ | | | | | |
-
-### Provider reliability
-
-| Model / provider | Avg. response time / request | Retries | Availability |
-| --- | --- | --- | --- |
-| _TBD_ | | | |
-
-### Intermediary metrics
-
-| Model | Task | Step of first read of patched file | Step of first edit of patched file | Iterations between tests passing and `final_answer` |
-| --- | --- | --- | --- | --- |
-| _TBD_ | | | | |
-
-### Ablation study
-
-_TBD_ — one before/after change (prompt, tools or parameters), same tasks,
-same model. Changes made during development that could be measured:
-
-- explicit worked example in the system prompt vs. a vague "fix the bug" prompt;
-- history compaction on vs. off (effect on input tokens);
-- rejecting empty `final_answer` patches vs. accepting them.
-
-### Conclusions
-
-_TBD_ — the model chosen for the final pipeline and why, and which models
-can be ruled out, based on the data above. The current default is
-`gemini-3.5-flash-lite` (non-reasoning, so no hidden thinking tokens use up
-the output budget).
+**Recommendation:** qwen3.8-27b as primary and gemini-3.5-flash-lite as
+fallback. See the report's conclusions for the reasoning.
 
 ---
 
 ## Team & Task Split
 
-The work was split according to [`plan.md`](plan.md):
-
 | Student | Role | Main responsibilities |
 | --- | --- | --- |
-| **student1** | Systems & Security Lead | Sandbox engine (`sandbox/`): process isolation, import allowlist, restricted builtins, filesystem guard, network block, memory and time limits, `final_answer`, exception propagation; MCP clients (stdio + HTTP), dynamic tool wrappers, tool manual generator; sandbox CLI. |
+| **ekarout** | Systems & Security Lead | Sandbox engine (`sandbox/`): process isolation, import allowlist, restricted builtins, filesystem guard, network block, memory and time limits, `final_answer`, exception propagation; MCP clients (stdio + HTTP), dynamic tool wrappers, tool manual generator; sandbox CLI. |
 | **student2** | Agent & Orchestration Lead | LLM client (`llm/agent.py`) with multi-key rotation, provider fallback and telemetry; code extraction; system prompts; orchestrator loop (`orchestrator.py`); Pydantic models; MBPP agent and MCP server. |
 | **student3** | SWE-bench & Benchmark Lead | Mandatory tools (`mcp_tools_swebench.py`); Docker integration (`docker_manager/`); SWE-bench agent; benchmark runs and `BENCHMARK_REPORT.md`. |
 
@@ -662,12 +637,6 @@ hardening and this README) was shared.
   - Groq — https://console.groq.com/docs · OpenRouter — https://openrouter.ai/docs
 
 ### How AI was used
-
-> **TODO (all students):** check and complete this section so that it matches
-> what each of you actually did.
-
-AI assistants were used as a coding partner, and every change was reviewed and
-understood by the team before being merged:
 
 - **Prompt engineering**: ideas for the system prompt rules and worked
   examples, then tested and adjusted by hand on real tasks.
